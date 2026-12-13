@@ -1,0 +1,65 @@
+@baseUrl = http://127.0.0.1:8000
+
+### Register a user and create an organization
+POST {{baseUrl}}/api/auth/register/
+Content-Type: application/json
+
+{
+  "email": "developer@example.com",
+  "username": "devuser",
+  "password": "N0tRelated-StrongPass!54",
+  "organization_name": "Tech Corp"
+}
+
+### Login and capture a JWT
+# @name login
+POST {{baseUrl}}/api/auth/login/
+Content-Type: application/json
+
+{
+  "email": "developer@example.com",
+  "password": "N0tRelated-StrongPass!54"
+}
+
+@authToken = {{login.response.body.access}}
+
+### Create a project in the user's default organization
+POST {{baseUrl}}/api/projects/
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Cloud Infrastructure",
+  "description": "Setting up multi-tenant clusters."
+}
+
+### List projects in the user's organizations
+GET {{baseUrl}}/api/projects/
+Authorization: Bearer {{authToken}}
+
+### List organizations the user belongs to
+GET {{baseUrl}}/api/organizations/
+Authorization: Bearer {{authToken}}
+
+### Invite a user as a member (set organization_id from the list response)
+# @name invite
+POST {{baseUrl}}/api/invitations/send/
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "organization_id": 1,
+  "email": "teammate@example.com",
+  "role": "MEMBER"
+}
+
+### Accept the invitation as the invited user
+# First log in as the invited user and set inviteeToken to that user's access token.
+@invitationToken = {{invite.response.body.token}}
+POST {{baseUrl}}/api/invitations/accept/
+Content-Type: application/json
+Authorization: Bearer {{inviteeToken}}
+
+{
+  "token": "{{invitationToken}}"
+}
