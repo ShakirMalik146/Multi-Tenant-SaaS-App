@@ -1,4 +1,4 @@
-# Saar SaaS API
+#  SaaS API
 
 A Django REST API starter with email-based JWT authentication, organizations,
 membership roles, tenant-scoped projects, and subscription plan limits.
